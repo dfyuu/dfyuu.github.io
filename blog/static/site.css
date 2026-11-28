@@ -60,12 +60,12 @@ main {
   margin-bottom: .25rem;
 }
 
-.post-list ul {
+.archive ul {
   list-style: none;
   padding: 0;
 }
 
-.post-list li {
+.archive li {
   margin: .5rem 0;
 }
 

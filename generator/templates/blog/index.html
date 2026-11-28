@@ -2,7 +2,6 @@
 {% block title %}Blog{% endblock %}
 {% block main_attributes %} class="post-list"{% endblock %}
 {% block content %}
-<h1>Blog</h1>
 {% for post in page.entries %}
 <article>
   <h2><a href="{{ post.url }}">{{ post.title }}</a></h2>
