@@ -1,7 +1,8 @@
 {% extends "layout.html" %}
-{% block title %}Blogs{% endblock %}
+{% block title %}Blog{% endblock %}
+{% block main_attributes %} class="post-list"{% endblock %}
 {% block content %}
-<h1>Blogs</h1>
+<h1>Blog</h1>
 {% for post in page.entries %}
 <article>
   <h2><a href="{{ post.url }}">{{ post.title }}</a></h2>
