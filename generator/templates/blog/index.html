@@ -4,9 +4,11 @@
 {% block content %}
 {% for post in page.entries %}
 <article>
-  <h2><a href="{{ post.url }}">{{ post.title }}</a></h2>
   <time datetime="{{ post.pub_date }}">{{ post.pub_date.strftime("%b %d, %Y") }}</time>
-  {{ post.summary }}
+  <div class="entry-text">
+    <h2><a href="{{ post.url }}">{{ post.title }}</a></h2>
+    {{ post.summary }}
+  </div>
 </article>
 {% else %}
 <p>No posts yet.</p>
