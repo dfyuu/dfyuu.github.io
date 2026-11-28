@@ -1,0 +1,23 @@
+[project]
+name = "dfyuu-blog"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "Jinja2>=3.1",
+    "marko>=2,<3",
+    "MarkupSafe",
+    "Pygments",
+    "PyYAML",
+    "watchfiles>=1",
+]
+
+[project.scripts]
+build-blog = "generator.commands:build"
+serve-blog = "generator.commands:serve"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["generator"]

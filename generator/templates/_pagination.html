@@ -1,0 +1,6 @@
+{% if page.newer or page.older %}
+<nav aria-label="Blog pages">
+  {% if page.newer %}<a href="{{ page.newer }}">Newer posts</a>{% endif %}
+  {% if page.older %}<a href="{{ page.older }}">Older posts</a>{% endif %}
+</nav>
+{% endif %}

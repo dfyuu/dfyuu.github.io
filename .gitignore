@@ -1,0 +1,9 @@
+pyrightconfig.json
+_build
+_trash
+.venv
+.env
+.temp
+.generator_cache
+__pycache__
+node_modules
