@@ -139,6 +139,9 @@ class Builder:
         self.render("blog/archive.html", destination / "archive/index.html", posts=posts)
 
     def copy_static(self, destination):
+        favicon = self.content_folder / "favicon.ico"
+        if favicon.is_file():
+            shutil.copyfile(favicon, destination / favicon.name)
         static = self.content_folder / "static"
         for source in static.rglob("*"):
             relative = source.relative_to(static)
