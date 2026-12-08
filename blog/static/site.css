@@ -53,6 +53,19 @@ main {
   overflow-wrap: anywhere;
 }
 
+.info-page {
+  margin-top: 1rem;
+}
+
+.info-page h1 {
+  margin-top: 0;
+}
+
+.tils-subtitle {
+  font-size: .65em;
+  font-weight: normal;
+}
+
 .post-list {
   text-align: center;
 }
@@ -98,4 +111,127 @@ pre {
 img {
   max-width: 100%;
   height: auto;
+}
+
+.til {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  margin-block: 1rem;
+  padding-block-end: .75rem;
+  border-bottom: 1px solid #d8d4ce;
+}
+
+.til.is-collapsed {
+  max-height: 33.333vh;
+}
+
+.til.is-collapsed .til-preview {
+  overflow: hidden;
+}
+
+.til h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.til time {
+  font-size: .875rem;
+}
+
+.til-body {
+  display: flow-root;
+}
+
+.til-body > :first-child {
+  margin-top: .35rem;
+}
+
+.til-body > :last-child {
+  margin-bottom: 0;
+}
+
+.til button {
+  justify-self: start;
+  margin-top: .25rem;
+  padding: .15rem 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (max-width: 30rem) {
+  .site-header nav {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: .3rem .65rem;
+  }
+}
+
+.journal-sheet {
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 1px solid #dcd6c8;
+  border-radius: .4rem;
+  background: #fcfaf4;
+}
+
+.journal-month, .journal-month nav {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+}
+
+.journal-month h2 {
+  margin: 0;
+}
+
+.journal-sheet table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: center;
+  margin-top: 1rem;
+}
+
+.journal-sheet th {
+  padding: .5rem 0;
+  color: #635d52;
+  font-weight: normal;
+}
+
+.journal-sheet td {
+  height: clamp(2.8rem, 7vw, 4rem);
+  border-top: 1px solid #e4dfd3;
+  color: #726a5d;
+  font-variant-numeric: tabular-nums;
+}
+
+.journal-sheet td a {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: #884331;
+  text-decoration: none;
+}
+
+.journal-sheet td a:hover, .journal-sheet td a:focus-visible {
+  background: #884331;
+  color: white;
+}
+
+.journal-caption {
+  margin: 1rem 0 0;
+  font-size: .9rem;
+  color: #635d52;
+}
+
+.journal-entry {
+  margin-top: 1rem;
 }

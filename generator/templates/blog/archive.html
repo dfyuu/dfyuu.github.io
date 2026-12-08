@@ -1,6 +1,6 @@
 {% extends "layout.html" %}
 {% block title %}Archive{% endblock %}
-{% block main_attributes %} class="archive"{% endblock %}
+{% block main_attributes %} class="archive info-page"{% endblock %}
 {% block content %}
 <h1>Archive</h1>
 {% for year, entries in posts|groupby("pub_date.year")|reverse %}

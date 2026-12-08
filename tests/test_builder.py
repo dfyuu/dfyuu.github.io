@@ -46,3 +46,33 @@ class DraftPublicationTests(unittest.TestCase):
                 self.assertNotIn("Withdrawn post", html)
                 self.assertNotIn("/2026/2/3/withdrawn/", html)
             self.assertNotIn("/page/2/", index.read_text(encoding="utf-8"))
+
+
+class JournalTests(unittest.TestCase):
+    def test_calendar_links_to_published_days_without_previewing_entries(self):
+        with tempfile.TemporaryDirectory() as project:
+            folder = Path(project) / "blog/journal/2024"
+            folder.mkdir(parents=True)
+            (folder / "01-01.md").write_text("January entry", encoding="utf-8")
+            leap_day = folder / "02-29.md"
+            leap_day.write_text("# February title\n\nFebruary body", encoding="utf-8")
+            builder = Builder(project)
+            builder.build()
+            output = builder.output_folder
+            journal = output / "journal"
+            calendar = (journal / "index.html").read_text()
+            self.assertIn('href="/journal/2024/02-29/"', calendar)
+            self.assertIn('href="/journal/2024-01/"', calendar)
+            self.assertIn('href="/journal/2024-02/"', (journal / "2024-01/index.html").read_text())
+            day = journal / "2024/02-29/index.html"
+            self.assertIn("February body", day.read_text())
+            self.assertIn('href="/journal/2024-02/"', day.read_text())
+            for page in (calendar, (output / "index.html").read_text(), (output / "archive/index.html").read_text()):
+                self.assertNotIn("February title", page)
+                self.assertNotIn("February body", page)
+
+            leap_day.write_text("---\ndraft: true\n---\nFebruary body", encoding="utf-8")
+            builder.build()
+            self.assertFalse(day.exists())
+            self.assertFalse((journal / "2024-02").exists())
+            self.assertIn('href="/journal/2024/01-01/"', (journal / "index.html").read_text())

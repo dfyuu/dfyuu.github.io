@@ -1,5 +1,6 @@
 {% extends "layout.html" %}
 {% block title %}{{ entry.title }}{% endblock %}
+{% block main_attributes %}{% if entry.url in ("/projects/", "/about/") %} class="info-page"{% endif %}{% endblock %}
 {% block content %}
 <article>
   <h1>{{ entry.title }}</h1>

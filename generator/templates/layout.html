@@ -13,6 +13,8 @@
     <a class="site-title" href="/">{{ site_title }}</a>
     <nav aria-label="Main navigation">
       <a href="/">Blog</a>
+      {% if tils_enabled %}<a href="/tils/">TILs</a>{% endif %}
+      <a href="/journal/" lang="zh-CN">手帐</a>
       <a href="/archive/">Archive</a>
       <a href="/projects/">Projects</a>
       <a href="/about/">About</a>

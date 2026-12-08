@@ -1,0 +1,11 @@
+{% extends "layout.html" %}
+{% block title %}{{ entry.title }} · 手帐{% endblock %}
+{% block main_attributes %} class="journal" lang="zh-CN"{% endblock %}
+{% block content %}
+<a href="/journal/{{ month.strftime('%Y-%m') }}/">← 返回 {{ month.month }} 月手帐</a>
+<article class="journal-sheet journal-entry">
+  <time datetime="{{ entry.pub_date }}">{{ entry.pub_date.year }} 年 {{ entry.pub_date.month }} 月 {{ entry.pub_date.day }} 日</time>
+  {% if entry.title != entry.pub_date.isoformat() %}<h1>{{ entry.title }}</h1>{% endif %}
+  {{ entry.body }}
+</article>
+{% endblock %}

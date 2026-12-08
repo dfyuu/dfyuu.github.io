@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+{% block title %}TILs{% endblock %}
+{% block main_attributes %} class="info-page"{% endblock %}
+{% block content %}
+<h1>TILs <span class="tils-subtitle">Some small things I've learned</span></h1>
+{% for entry in entries %}
+<article class="til">
+  <header>
+    <h2>{{ entry.title }}</h2>
+    <time datetime="{{ entry.pub_date }}">{{ entry.pub_date.strftime("%b %d, %Y") }}</time>
+  </header>
+  <div class="til-preview" id="til-{{ loop.index }}">
+    <div class="til-body">{{ entry.body }}</div>
+  </div>
+  <button type="button" hidden aria-expanded="false" aria-controls="til-{{ loop.index }}">Show more</button>
+</article>
+{% else %}
+<p>No TILs yet.</p>
+{% endfor %}
+{% if entries %}<script defer src="/static/tils.js"></script>{% endif %}
+{% endblock %}

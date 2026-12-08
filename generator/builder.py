@@ -1,5 +1,6 @@
 """Generate the site from the Markdown pages and posts in blog/."""
 
+import calendar
 import re
 import shutil
 from dataclasses import dataclass
@@ -57,21 +58,28 @@ def read_entry(source, relative_path):
 
     path = relative_path.with_suffix("")
     pub_date = None
-    if path.parts[0] == "posts":
-        match = re.fullmatch(r"posts/(\d{4})/(\d\d)-(\d\d)-([^/]+)", path.as_posix())
+    collection = path.parts[0]
+    if collection == "journal":
+        match = re.fullmatch(r"journal/(\d{4})/(\d{2})-(\d{2})", path.as_posix())
         if not match:
-            raise ValueError("Expected posts/YYYY/MM-DD-slug.md")
+            raise ValueError("Expected journal/YYYY/MM-DD.md")
+        pub_date = date.fromisoformat("-".join(match.groups()))
+    elif collection in {"posts", "tils"}:
+        match = re.fullmatch(r"(?:posts|tils)/(\d{4})/(\d\d)-(\d\d)-([^/]+)", path.as_posix())
+        if not match:
+            raise ValueError(f"Expected {collection}/YYYY/MM-DD-slug.md")
         year, month, day, slug = match.groups()
         if slug in {".", ".."}:
             raise ValueError("Expected a non-empty post slug")
         pub_date = date.fromisoformat(f"{year}-{month}-{day}")
-        path = Path(year, str(pub_date.month), str(pub_date.day), slug)
+        if collection == "posts":
+            path = Path(year, str(pub_date.month), str(pub_date.day), slug)
 
     rendered = render_markdown(markdown)
     return Entry(
         path=path,
         markdown=markdown,
-        title=rendered["title"] or "Untitled",
+        title=rendered["title"] or (pub_date.isoformat() if collection == "journal" else "Untitled"),
         body=rendered["fragment"],
         summary=render_summary(metadata.get("summary")),
         pub_date=pub_date,
@@ -89,13 +97,16 @@ class Builder:
             keep_trailing_newline=True,
         )
         self.templates.globals["site_title"] = CONFIG["site_title"]
+        self.templates.globals["tils_enabled"] = CONFIG["tils_enabled"]
 
     def scan_content(self):
         if not self.content_folder.is_dir():
             raise FileNotFoundError(self.content_folder)
-        posts, pages = [], []
+        posts, pages, tils, journal = [], [], [], []
         for source in sorted(self.content_folder.rglob("*.md")):
             relative = source.relative_to(self.content_folder)
+            if relative.parts[0] == "tils" and not CONFIG["tils_enabled"]:
+                continue
             if not source.is_file() or relative.parts[0] == "static" or any(
                 part.startswith((".", "_")) for part in relative.parts
             ):
@@ -106,12 +117,17 @@ class Builder:
                 raise ValueError(f"{source}: {exc}") from exc
             if entry is None:
                 continue
-            if entry.pub_date:
+            if relative.parts[0] == "tils":
+                tils.append(entry)
+            elif relative.parts[0] == "journal":
+                journal.append(entry)
+            elif entry.pub_date:
                 posts.append(entry)
             else:
                 pages.append(entry)
         posts.sort(key=lambda post: post.pub_date, reverse=True)
-        return posts, pages
+        tils.sort(key=lambda entry: entry.pub_date, reverse=True)
+        return posts, pages, tils, journal
 
     def render(self, template, target, **context):
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -138,6 +154,29 @@ class Builder:
             self.render("blog/index.html", destination / page.path / "index.html", page=page)
         self.render("blog/archive.html", destination / "archive/index.html", posts=posts)
 
+    def build_journal(self, entries, destination):
+        root = destination / "journal"
+        months = {}
+        for entry in entries:
+            month = entry.pub_date.replace(day=1)
+            months.setdefault(month, {})[entry.pub_date.day] = entry
+            self.render(
+                "journal/day.html", destination / entry.path / "index.html", entry=entry, month=month
+            )
+
+        ordered = sorted(months) or [date.today().replace(day=1)]
+        for index, month in enumerate(ordered):
+            context = dict(
+                month=month,
+                weeks=calendar.Calendar().monthdayscalendar(month.year, month.month),
+                days=months.get(month, {}),
+                previous=ordered[index - 1] if index else None,
+                following=ordered[index + 1] if index + 1 < len(ordered) else None,
+            )
+            self.render("journal/month.html", root / month.strftime("%Y-%m") / "index.html", **context)
+            if month == ordered[-1]:
+                self.render("journal/month.html", root / "index.html", **context)
+
     def copy_static(self, destination):
         favicon = self.content_folder / "favicon.ico"
         if favicon.is_file():
@@ -154,7 +193,7 @@ class Builder:
         css.write_text(get_pygments_css(), encoding="utf-8")
 
     def build(self):
-        posts, pages = self.scan_content()
+        posts, pages, tils, journal = self.scan_content()
         # Render into a fresh tree. Unpublishing a post removes its HTML, Markdown
         # and redirects together, even when that post was on a later index page.
         with TemporaryDirectory(dir=self.content_folder, prefix=".build-") as temporary:
@@ -162,6 +201,9 @@ class Builder:
             for entry in posts + pages:
                 self.build_entry(entry, staging)
             self.build_indexes(posts, staging)
+            if CONFIG["tils_enabled"]:
+                self.render("tils.html", staging / "tils/index.html", entries=tils)
+            self.build_journal(journal, staging)
             self.copy_static(staging)
 
             previous = Path(temporary) / "previous"
