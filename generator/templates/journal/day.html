@@ -1,11 +1,7 @@
-{% extends "layout.html" %}
+{% extends "content_display.html" %}
+{% set show_title = entry.title != entry.pub_date.isoformat() %}
 {% block title %}{{ entry.title }} · Journal{% endblock %}
-{% block main_attributes %} class="journal"{% endblock %}
 {% block content %}
+{{ super() }}
 <a href="/journal/{{ month.strftime('%Y-%m') }}/">← Back to {{ month.strftime('%B %Y') }}</a>
-<article class="journal-sheet journal-entry" lang="zh-CN">
-  <time datetime="{{ entry.pub_date }}" lang="en">{{ month.strftime('%B') }} {{ entry.pub_date.day }}, {{ month.year }}</time>
-  {% if entry.title != entry.pub_date.isoformat() %}<h1>{{ entry.title }}</h1>{% endif %}
-  {{ entry.body }}
-</article>
 {% endblock %}

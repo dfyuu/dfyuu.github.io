@@ -3,7 +3,7 @@
 {% block main_attributes %}{% if entry.url in ("/projects/", "/about/") %} class="info-page"{% endif %}{% endblock %}
 {% block content %}
 <article>
-  <h1>{{ entry.title }}</h1>
+  {% if show_title|default(true) %}<h1>{{ entry.title }}</h1>{% endif %}
   {% if entry.pub_date %}<time datetime="{{ entry.pub_date }}">{{ entry.pub_date.strftime("%b %d, %Y") }}</time>{% endif %}
   {{ entry.body }}
 </article>

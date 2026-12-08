@@ -170,13 +170,6 @@ img {
   }
 }
 
-.journal-sheet {
-  padding: clamp(1rem, 4vw, 2rem);
-  border: 1px solid #dcd6c8;
-  border-radius: .4rem;
-  background: #fcfaf4;
-}
-
 .journal-calendar {
   max-width: 32rem;
   margin-top: 2rem;
@@ -185,10 +178,6 @@ img {
 .journal-calendar h1 {
   margin: 0 0 .75rem;
   font-size: 1.6rem;
-}
-
-.journal-calendar .journal-sheet {
-  padding: clamp(.75rem, 3vw, 1.25rem);
 }
 
 .journal-month, .journal-month nav {
@@ -231,17 +220,10 @@ img {
   place-items: center;
   width: 1.8rem;
   height: 1.8rem;
-  border: 1px solid currentColor;
-  border-radius: 50%;
   color: #884331;
-  text-decoration: none;
+  font-weight: bold;
 }
 
 .journal-calendar td a:hover, .journal-calendar td a:focus-visible {
-  background: #884331;
-  color: white;
-}
-
-.journal-entry {
-  margin-top: 1rem;
+  text-decoration-thickness: 2px;
 }
