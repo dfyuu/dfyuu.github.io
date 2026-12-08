@@ -1,26 +1,25 @@
 {% extends "layout.html" %}
-{% block title %}手帐 · {{ month.strftime("%Y-%m") }}{% endblock %}
-{% block main_attributes %} class="journal" lang="zh-CN"{% endblock %}
+{% block title %}Journal · {{ month.strftime("%B %Y") }}{% endblock %}
+{% block main_attributes %} class="journal"{% endblock %}
 {% block content %}
-<h1>手帐</h1>
+<h1>Journal</h1>
 <section class="journal-sheet" aria-labelledby="journal-month">
   <header class="journal-month">
-    <h2 id="journal-month">{{ month.year }} 年 {{ month.month }} 月</h2>
-    <nav aria-label="手帐月份">
-      {% if previous %}<a href="/journal/{{ previous.strftime('%Y-%m') }}/" aria-label="{{ previous.year }} 年 {{ previous.month }} 月">← {{ previous.strftime('%Y.%m') }}</a>{% endif %}
-      {% if following %}<a href="/journal/{{ following.strftime('%Y-%m') }}/" aria-label="{{ following.year }} 年 {{ following.month }} 月">{{ following.strftime('%Y.%m') }} →</a>{% endif %}
+    <h2 id="journal-month">{{ month.strftime('%B %Y') }}</h2>
+    <nav aria-label="Journal months">
+      {% if previous %}<a href="/journal/{{ previous.strftime('%Y-%m') }}/">← {{ previous.strftime('%b %Y') }}</a>{% endif %}
+      {% if following %}<a href="/journal/{{ following.strftime('%Y-%m') }}/">{{ following.strftime('%b %Y') }} →</a>{% endif %}
     </nav>
   </header>
   <table aria-labelledby="journal-month">
-    <thead><tr>{% for weekday in '一二三四五六日' %}<th scope="col"><abbr title="星期{{ weekday }}">{{ weekday }}</abbr></th>{% endfor %}</tr></thead>
+    <thead><tr>{% for weekday in ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] %}<th scope="col"><abbr title="{{ weekday }}">{{ weekday[:3] }}</abbr></th>{% endfor %}</tr></thead>
     <tbody>
     {% for week in weeks %}
       <tr>{% for day in week %}
-        <td>{% if day in days %}<a href="{{ days[day].url }}" aria-label="阅读 {{ month.month }} 月 {{ day }} 日的手帐">{{ day }}</a>{% elif day %}{{ day }}{% endif %}</td>
+        <td>{% if day in days %}<a href="{{ days[day].url }}" aria-label="Read journal entry for {{ month.strftime('%B') }} {{ day }}, {{ month.year }}">{{ day }}</a>{% elif day %}{{ day }}{% endif %}</td>
       {% endfor %}</tr>
     {% endfor %}
     </tbody>
   </table>
-  <p class="journal-caption">{% if days %}圈出的日子里有手记，点开即可阅读。{% else %}这个月还没有手记。{% endif %}</p>
 </section>
 {% endblock %}
