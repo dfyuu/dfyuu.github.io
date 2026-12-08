@@ -177,6 +177,20 @@ img {
   background: #fcfaf4;
 }
 
+.journal-calendar {
+  max-width: 32rem;
+  margin-top: 2rem;
+}
+
+.journal-calendar h1 {
+  margin: 0 0 .75rem;
+  font-size: 1.6rem;
+}
+
+.journal-calendar .journal-sheet {
+  padding: clamp(.75rem, 3vw, 1.25rem);
+}
+
 .journal-month, .journal-month nav {
   display: flex;
   align-items: baseline;
@@ -187,41 +201,43 @@ img {
 
 .journal-month h2 {
   margin: 0;
+  font-size: 1.2rem;
 }
 
-.journal-sheet table {
+.journal-calendar table {
   width: 100%;
   table-layout: fixed;
   border-collapse: collapse;
   text-align: center;
-  margin-top: 1rem;
+  margin-top: .65rem;
+  font-size: .95rem;
 }
 
-.journal-sheet th {
-  padding: .5rem 0;
+.journal-calendar th {
+  padding: .3rem 0;
   color: #635d52;
   font-weight: normal;
 }
 
-.journal-sheet td {
-  height: clamp(2.8rem, 7vw, 4rem);
+.journal-calendar td {
+  height: 2.5rem;
   border-top: 1px solid #e4dfd3;
   color: #726a5d;
   font-variant-numeric: tabular-nums;
 }
 
-.journal-sheet td a {
+.journal-calendar td a {
   display: inline-grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
+  width: 1.8rem;
+  height: 1.8rem;
   border: 1px solid currentColor;
   border-radius: 50%;
   color: #884331;
   text-decoration: none;
 }
 
-.journal-sheet td a:hover, .journal-sheet td a:focus-visible {
+.journal-calendar td a:hover, .journal-calendar td a:focus-visible {
   background: #884331;
   color: white;
 }

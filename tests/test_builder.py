@@ -49,6 +49,31 @@ class DraftPublicationTests(unittest.TestCase):
 
 
 class JournalTests(unittest.TestCase):
+    def test_journal_navigation_and_calendar_stay_in_english_across_pages(self):
+        with tempfile.TemporaryDirectory() as project:
+            blog = Path(project) / "blog"
+            entries = blog / "journal/2026"
+            entries.mkdir(parents=True)
+            (entries / "12-09.md").write_text("# 日记\n\n今天的记录。", encoding="utf-8")
+            for name in ("about", "projects"):
+                (blog / f"{name}.md").write_text(f"# {name.title()}\n", encoding="utf-8")
+
+            builder = Builder(project)
+            builder.build()
+            for route in ("", "about", "projects", "archive", "journal", "journal/2026-12", "journal/2026/12-09"):
+                with self.subTest(route=route):
+                    html = (builder.output_folder / route / "index.html").read_text(encoding="utf-8")
+                    navigation = html.partition('<nav aria-label="Main navigation">')[2].partition("</nav>")[0]
+                    self.assertIn('<a href="/journal/">Journal</a>', navigation)
+                    if route in ("journal", "journal/2026-12"):
+                        self.assertIn("<h1>Journal</h1>", html)
+                        self.assertIn("December 2026", html)
+                        self.assertIn('title="Monday">Mon</abbr>', html)
+                        self.assertNotIn("圈出的日子里有手记", html)
+                    elif route == "journal/2026/12-09":
+                        self.assertIn("Back to December 2026", html)
+                        self.assertIn("今天的记录。", html)
+
     def test_calendar_links_to_published_days_without_previewing_entries(self):
         with tempfile.TemporaryDirectory() as project:
             folder = Path(project) / "blog/journal/2024"
